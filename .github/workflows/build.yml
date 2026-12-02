@@ -33,6 +33,7 @@ jobs:
           node -e "
             const fs = require('fs');
             const c = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+            c.server = Object.assign({}, c.server, { allowNavigation: ['*'] });
             c.plugins = c.plugins || {};
             c.plugins.CapacitorUpdater = Object.assign({}, c.plugins.CapacitorUpdater, { autoUpdate: false });
             fs.writeFileSync('capacitor.config.json', JSON.stringify(c, null, 2));
