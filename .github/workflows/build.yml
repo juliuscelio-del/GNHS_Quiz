@@ -245,6 +245,18 @@ jobs:
 
           grep -n "fileprovider\|REQUEST_INSTALL" "$MANIFEST" || true
 
+      # Permissions the quiz needs to find and stay connected to the teacher's
+      # server over Wi-Fi. Capacitor's default manifest only has INTERNET.
+      # (Cleartext HTTP is already enabled by "cleartext": true in capacitor.config.json.)
+      - name: Add network permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for P in ACCESS_NETWORK_STATE ACCESS_WIFI_STATE WAKE_LOCK NEARBY_WIFI_DEVICES; do
+            grep -q "android.permission.$P" "$M" || \
+              sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
+          done
+          grep -n "uses-permission\|usesCleartextTraffic" "$M"
+
       - name: Generate app icons
         run: |
           npm install --no-save @capacitor/assets
