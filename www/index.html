@@ -103,6 +103,16 @@
     setStatus("Teacher found! Connecting…");
     setTimeout(() => {
       current = s; failCount = 0; reconnecting = false; attempt = 0;
+
+      // Android app: open the quiz as the main page (not in an iframe), so it
+      // behaves like a normal browser tab. Windows/browser keep the iframe.
+      const isAndroidApp = window.Capacitor && window.Capacitor.isNativePlatform &&
+                           window.Capacitor.isNativePlatform();
+      if (isAndroidApp) {
+        window.location.href = urlOf(s);
+        return;
+      }
+
       $("quiz").style.display = "block";
       $("quiz").src = urlOf(s);
       $("finder").classList.add("hidden");
