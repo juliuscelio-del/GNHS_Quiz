@@ -228,6 +228,14 @@ jobs:
                   registerPlugin(ApkInstallerPlugin.class);
                   super.onCreate(savedInstanceState);
                   askForPermissions();
+                  // The quiz runs inside an iframe from the teacher's server, which counts as
+                  // a third-party page. Android WebView blocks its cookies by default, which
+                  // can break actions like Submit that rely on the student's session.
+                  try {
+                      android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+                      cm.setAcceptCookie(true);
+                      cm.setAcceptThirdPartyCookies(getBridge().getWebView(), true);
+                  } catch (Exception ignored) {}
               }
 
               // Shows Android's "Allow ...?" pop-ups for the permissions this
